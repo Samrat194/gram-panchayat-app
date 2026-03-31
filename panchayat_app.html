@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ग्राम पंचायत पोर्टल</title>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi:ital@0;1&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --saffron: #FF6B00;
+    --green: #138808;
+    --navy: #000080;
+    --cream: #FFF8ED;
+    --gold: #D4A017;
+    --card-shadow: 0 4px 16px rgba(0,0,0,0.10);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans Devanagari', sans-serif; background: var(--cream); color: #222; min-height: 100vh; }
+
+  header {
+    background: linear-gradient(135deg, var(--saffron) 0%, #e65c00 40%, var(--green) 100%);
+    color: white; padding: 0; box-shadow: 0 4px 18px rgba(0,0,0,0.18);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-top { display: flex; align-items: center; gap: 14px; padding: 14px 20px 10px; }
+  .emblem { width: 52px; height: 52px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .header-text h1 { font-family: 'Tiro Devanagari Hindi', serif; font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
+  .header-text p { font-size: 0.8rem; opacity: 0.9; margin-top: 2px; }
+
+  .nav-tabs { display: flex; overflow-x: auto; gap: 0; background: rgba(0,0,0,0.15); scrollbar-width: none; }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .tab-btn { flex-shrink: 0; background: transparent; border: none; color: rgba(255,255,255,0.8); padding: 10px 16px; font-family: 'Noto Sans Devanagari', sans-serif; font-size: 0.85rem; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; display: flex; align-items: center; gap: 5px; }
+  .tab-btn.active { color: white; border-bottom-color: var(--gold); background: rgba(255,255,255,0.12); font-weight: 700; }
+  .tab-btn:hover { color: white; background: rgba(255,255,255,0.08); }
+
+  main { padding: 18px 16px 80px; max-width: 600px; margin: auto; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .card { background: white; border-radius: var(--radius); box-shadow: var(--card-shadow); margin-bottom: 16px; overflow: hidden; }
+  .card-header { padding: 14px 16px 12px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #f0f0f0; }
+  .card-header .icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .card-header h2 { font-size: 1rem; font-weight: 700; color: #111; }
+  .card-header p { font-size: 0.75rem; color: #777; margin-top: 2px; }
+  .card-body { padding: 14px 16px; }
+
+  .map-box { background: linear-gradient(135deg, #e8f5e9, #c8e6c9); border-radius: 10px; height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--green); margin-bottom: 14px; border: 2px dashed #81c784; }
+  .map-box .map-icon { font-size: 48px; }
+  .map-box p { font-size: 0.85rem; font-weight: 600; }
+  .map-box small { font-size: 0.72rem; color: #555; }
+
+  .info-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid #f5f5f5; gap: 10px; }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { font-size: 0.8rem; color: #777; flex-shrink: 0; }
+  .info-value { font-size: 0.85rem; font-weight: 600; color: #222; text-align: right; }
+
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; margin: 2px 3px 2px 0; }
+  .tag-green { background: #e8f5e9; color: #2e7d32; }
+  .tag-orange { background: #fff3e0; color: #e65100; }
+  .tag-blue { background: #e3f2fd; color: #1565c0; }
+  .tag-red { background: #fce4ec; color: #c62828; }
+
+  .work-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; align-items: flex-start; }
+  .work-item:last-child { border-bottom: none; }
+  .work-status { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; margin-top: 2px; }
+  .status-done { background: #e8f5e9; }
+  .status-progress { background: #fff8e1; }
+  .status-pending { background: #fce4ec; }
+  .work-info { flex: 1; }
+  .work-title { font-size: 0.88rem; font-weight: 600; color: #111; }
+  .work-meta { font-size: 0.72rem; color: #888; margin-top: 3px; }
+  .work-budget { font-size: 0.78rem; font-weight: 700; color: var(--saffron); margin-top: 3px; }
+  .progress-bar { background: #eee; border-radius: 10px; height: 7px; margin-top: 6px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--saffron), var(--green)); }
+
+  .notice-item { padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+  .notice-item:last-child { border-bottom: none; }
+  .notice-date { font-size: 0.7rem; color: var(--saffron); font-weight: 700; margin-bottom: 4px; }
+  .notice-title { font-size: 0.88rem; font-weight: 600; color: #111; }
+  .notice-desc { font-size: 0.78rem; color: #555; margin-top: 3px; line-height: 1.5; }
+
+  .upcoming-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; align-items: center; }
+  .upcoming-item:last-child { border-bottom: none; }
+  .upcoming-date { background: var(--saffron); color: white; border-radius: 10px; padding: 6px 10px; text-align: center; flex-shrink: 0; min-width: 52px; }
+  .upcoming-date .day { font-size: 1.2rem; font-weight: 700; line-height: 1; }
+  .upcoming-date .month { font-size: 0.65rem; opacity: 0.9; }
+  .upcoming-info { flex: 1; }
+  .upcoming-title { font-size: 0.88rem; font-weight: 600; }
+  .upcoming-where { font-size: 0.72rem; color: #777; margin-top: 3px; }
+
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .stat-card { background: white; border-radius: var(--radius); padding: 14px; text-align: center; box-shadow: var(--card-shadow); border-top: 4px solid transparent; }
+  .stat-card:nth-child(1) { border-top-color: var(--saffron); }
+  .stat-card:nth-child(2) { border-top-color: var(--green); }
+  .stat-card:nth-child(3) { border-top-color: var(--navy); }
+  .stat-card:nth-child(4) { border-top-color: var(--gold); }
+  .stat-num { font-size: 1.6rem; font-weight: 700; color: #111; }
+  .stat-label { font-size: 0.72rem; color: #888; margin-top: 4px; }
+
+  .law-item { padding: 12px; background: #f8f9fa; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid var(--navy); }
+  .law-title { font-size: 0.88rem; font-weight: 700; color: var(--navy); margin-bottom: 5px; }
+  .law-desc { font-size: 0.78rem; color: #555; line-height: 1.6; }
+
+  .emergency-btn { display: flex; align-items: center; gap: 12px; background: white; border: 2px solid #eee; border-radius: 12px; padding: 12px 14px; width: 100%; cursor: pointer; margin-bottom: 10px; text-align: left; transition: all 0.2s; font-family: 'Noto Sans Devanagari', sans-serif; }
+  .emergency-btn:hover { border-color: var(--saffron); background: #fff3e0; }
+  .emergency-btn .e-icon { font-size: 26px; }
+  .emergency-btn .e-name { font-size: 0.88rem; font-weight: 700; color: #111; }
+  .emergency-btn .e-num { font-size: 0.85rem; color: var(--saffron); font-weight: 700; }
+
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; box-shadow: 0 -2px 16px rgba(0,0,0,0.10); display: flex; justify-content: space-around; padding: 8px 0 10px; z-index: 100; }
+  .bnav-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: none; cursor: pointer; color: #aaa; font-size: 0.62rem; padding: 4px 10px; font-family: 'Noto Sans Devanagari', sans-serif; transition: color 0.2s; min-width: 56px; }
+  .bnav-btn .bnav-icon { font-size: 22px; }
+  .bnav-btn.active { color: var(--saffron); }
+
+  .search-bar { display: flex; align-items: center; gap: 10px; background: white; border-radius: 12px; padding: 10px 14px; box-shadow: var(--card-shadow); margin-bottom: 16px; border: 1.5px solid #eee; }
+  .search-bar input { flex: 1; border: none; outline: none; font-family: 'Noto Sans Devanagari', sans-serif; font-size: 0.88rem; background: transparent; }
+
+  .section-title { font-family: 'Tiro Devanagari Hindi', serif; font-size: 1.2rem; color: #111; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .section-title::after { content: ''; flex: 1; height: 2px; background: linear-gradient(90deg, var(--saffron), transparent); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="emblem">🏛️</div>
+    <div class="header-text">
+      <h1>रामपुर ग्राम पंचायत</h1>
+      <p>जिला: होशंगाबाद • मध्य प्रदेश</p>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="showSection('home',this)">🏠 होम</button>
+    <button class="tab-btn" onclick="showSection('location',this)">📍 स्थान</button>
+    <button class="tab-btn" onclick="showSection('laws',this)">⚖️ कानून</button>
+    <button class="tab-btn" onclick="showSection('society',this)">👥 समाज</button>
+    <button class="tab-btn" onclick="showSection('works',this)">🔨 कार्य</button>
+    <button class="tab-btn" onclick="showSection('upcoming',this)">📅 आगामी</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- HOME -->
+  <div id="home" class="section active">
+    <div class="search-bar">
+      <span>🔍</span>
+      <input type="text" placeholder="जानकारी खोजें...">
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num">2,847</div><div class="stat-label">कुल जनसंख्या</div></div>
+      <div class="stat-card"><div class="stat-num">612</div><div class="stat-label">कुल परिवार</div></div>
+      <div class="stat-card"><div class="stat-num">8</div><div class="stat-label">सक्रिय योजनाएं</div></div>
+      <div class="stat-card"><div class="stat-num">4</div><div class="stat-label">वार्ड संख्या</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="icon" style="background:#fff3e0;">📢</div>
+        <div><h2>ताज़ा सूचना</h2><p>नवीनतम नोटिस</p></div>
+      </div>
+      <div class="card-body">
+        <div class="notice-item">
+          <div class="notice-date">30 मार्च 2026</div>
+          <div class="notice-title">ग्राम सभा बैठक आयोजन</div>
+          <div class="notice-desc">5 अप्रैल को प्रातः 10 बजे पंचायत भवन में विशेष ग्राम सभा का आयोजन। सभी ग्रामवासी अनिवार्य रूप से उपस्थित रहें।</div>
+        </div>
+        <div class="notice-item">
+          <div class="notice-date">28 मार्च 2026</div>
+          <div class="notice-title">PM आवास योजना — आवेदन प्रारंभ</div>
+          <div class="notice-desc">नए पात्र परिवार 10 अप्रैल तक आवेदन कर सकते हैं।</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="icon" style="background:#e8f5e9;">⚡</div>
+        <div><h2>त्वरित संपर्क</h2><p>Emergency Numbers</p></div>
+      </div>
+      <div class="card-body">
+        <button class="emergency-btn" onclick="callNum('9876543210')">
+          <span class="e-icon">👨‍💼</span>
+          <div><div class="e-name">सरपंच — रामलाल यादव</div><div class="e-num">📞 9876543210</div></div>
+        </button>
+        <button class="emergency-btn" onclick="callNum('108')">
+          <span class="e-icon">🚑</span>
+          <div><div class="e-name">एम्बुलेंस सेवा</div><div class="e-num">📞 108</div></div>
+        </button>
+        <button class="emergency-btn" onclick="callNum('100')">
+          <span class="e-icon">👮</span>
+          <div><div class="e-name">पुलिस थाना</div><div class="e-num">📞 100</div></div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOCATION -->
+  <div id="location" class="section">
+    <p class="section-title">📍 गाँव का स्थान</p>
+    <div class="card">
+      <div class="card-body">
+        <div class="map-box">
+          <div class="map-icon">🗺️</div>
+          <p>रामपुर गाँव — होशंगाबाद</p>
+          <small>22.7532° N, 77.7523° E</small>
+        </div>
+        <div class="info-row"><span class="info-label">राज्य</span><span class="info-value">मध्य प्रदेश</span></div>
+        <div class="info-row"><span class="info-label">जिला</span><span class="info-value">होशंगाबाद</span></div>
+        <div class="info-row"><span class="info-label">तहसील</span><span class="info-value">होशंगाबाद</span></div>
+        <div class="info-row"><span class="info-label">ब्लॉक</span><span class="info-value">बाबई</span></div>
+        <div class="info-row"><span class="info-label">पिन कोड</span><span class="info-value">461001</span></div>
+        <div class="info-row"><span class="info-label">नजदीकी शहर</span><span class="info-value">होशंगाबाद (12 km)</span></div>
+        <div class="info-row"><span class="info-label">नजदीकी रेलवे</span><span class="info-value">होशंगाबाद स्टेशन</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="icon" style="background:#e3f2fd;">🌾</div>
+        <div><h2>भौगोलिक जानकारी</h2></div>
+      </div>
+      <div class="card-body">
+        <div class="info-row"><span class="info-label">क्षेत्रफल</span><span class="info-value">8.4 वर्ग कि.मी.</span></div>
+        <div class="info-row"><span class="info-label">कृषि भूमि</span><span class="info-value">5.2 वर्ग कि.मी.</span></div>
+        <div class="info-row"><span class="info-label">नदी</span><span class="info-value">तवा नदी (3 km)</span></div>
+        <div class="info-row"><span class="info-label">जलवायु</span><span class="info-value">उष्णकटिबंधीय</span></div>
+        <div class="info-row"><span class="info-label">वार्षिक वर्षा</span><span class="info-value">1100 मि.मी. औसत</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAWS -->
+  <div id="laws" class="section">
+    <p class="section-title">⚖️ कानून और नियम</p>
+    <div class="law-item">
+      <div class="law-title">🏛️ पंचायती राज अधिनियम 1993</div>
+      <div class="law-desc">73वें संविधान संशोधन के तहत ग्राम पंचायतों को स्वशासन का अधिकार मिला। ग्राम सभा सर्वोच्च निर्णय लेने वाली संस्था है। हर 6 महीने में बैठक अनिवार्य है।</div>
+    </div>
+    <div class="law-item">
+      <div class="law-title">🌾 भूमि अधिग्रहण नियम</div>
+      <div class="law-desc">किसी भी सार्वजनिक कार्य के लिए भूमि अधिग्रहण से पहले ग्राम सभा की अनुमति आवश्यक है। उचित मुआवजा एवं पुनर्वास का प्रावधान है।</div>
+    </div>
+    <div class="law-item">
+      <div class="law-title">💧 जल संरक्षण नियम</div>
+      <div class="law-desc">तालाबों, कुओं एवं जल स्रोतों के 100 मीटर के दायरे में कचरा डालना दंडनीय है। उल्लंघन पर ₹500 से ₹5000 तक जुर्माना।</div>
+    </div>
+    <div class="law-item">
+      <div class="law-title">🌳 वन अधिकार अधिनियम 2006</div>
+      <div class="law-desc">अनुसूचित जनजाति एवं वन निवासियों को वन भूमि पर अधिकार। व्यक्तिगत एवं सामुदायिक वन अधिकार पत्र मिलने का प्रावधान।</div>
+    </div>
+    <div class="law-item">
+      <div class="law-title">🏗️ निर्माण नियम</div>
+      <div class="law-desc">गाँव में किसी भी नए निर्माण के लिए पंचायत से अनुमति आवश्यक है। सड़क से 5 मीटर की दूरी रखना अनिवार्य है।</div>
+    </div>
+    <div class="law-item">
+      <div class="law-title">🧹 स्वच्छता नियम</div>
+      <div class="law-desc">सार्वजनिक स्थानों पर कूड़ा फेंकना दंडनीय है। खुले में शौच पर प्रतिबंध। प्रत्येक घर में शौचालय होना अनिवार्य।</div>
+    </div>
+  </div>
+
+  <!-- SOCIETY -->
+  <div id="society" class="section">
+    <p class="section-title">👥 समाज की जानकारी</p>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num">68%</div><div class="stat-label">साक्षरता दर</div></div>
+      <div class="stat-card"><div class="stat-num">73%</div><div class="stat-label">कृषि आधारित</div></div>
+      <div class="stat-card"><div class="stat-num">4</div><div class="stat-label">स्कूल</div></div>
+      <div class="stat-card"><div class="stat-num">2</div><div class="stat-label">आंगनवाड़ी</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="icon" style="background:#e8f5e9;">🏘️</div>
+        <div><h2>जाति एवं समुदाय</h2></div>
+      </div>
+      <div class="card-body">
+        <div class="info-row"><span class="info-label">सामान्य वर्ग</span><span class="info-value"><span class="tag tag-blue">38%</span></span></div>
+        <div class="info-row"><span class="info-label">अन्य पिछड़ा वर्ग</span><span class="info-value"><span class="tag tag-orange">32%</span></span></div>
+        <div class="info-row"><span class="info-label">अनुसूचित जाति</span><span class="info-value"><span class="tag tag-green">18%</span></span></div>
+        <div class="info-row"><span class="info-label">अनुसूचित जनजाति</span><span class="info-value"><span class="tag tag-red">12%</span></span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="icon" style="background:#fff3e0;">🎓</div>
+        <div><h2>शैक्षणिक संस्थाएं</h2></div>
+      </div>
+      <div class="card-body">
+        <div class="info-row"><span class="info-label">प्राथमिक विद्यालय</span><span class="info-value">2 (कक्षा 1-5)</span></div>
+        <div class="info-row"><span class="info-label">माध्यमिक विद्यालय</span><span class="info-value">1 (कक्षा 6-8)</span></div>
+        <div class="info-row"><span class="info-label">हाई स्कूल</span><span class="info-value">1 (कक्षा 9-12)</span></div>
+        <div class="info-row"><span class="info-label">आंगनवाड़ी केंद्र</span><span class="info-value">2</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="icon" style="background:#e3f2fd;">🏥</div>
+        <div><h2>स्वास्थ्य सेवाएं</h2></div>
+      </div>
+      <div class="card-body">
+        <div class="info-row"><span class="info-label">उप-स्वास्थ्य केंद्र</span><span class="info-value">1</span></div>
+        <div class="info-row"><span class="info-label">ANM / आशा कार्यकर्ता</span><span class="info-value">4 सक्रिय</span></div>
+        <div class="info-row"><span class="info-label">नजदीकी अस्पताल</span><span class="info-value">CHC बाबई (8 km)</span></div>
+        <div class="info-row"><span class="info-label">टीकाकरण दिन</span><span class="info-value">प्रत्येक मंगलवार</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WORKS -->
+  <div id="works" class="section">
+    <p class="section-title">🔨 विकास कार्य</p>
+    <div class="card">
+      <div class="card-header">
+        <div class="icon" style="background:#e8f5e9;">✅</div>
+        <div><h2>पूर्ण कार्य</h2><p>Completed Works</p></div>
+      </div>
+      <div class="card-body">
+        <div class="work-item">
+          <div class="work-status status-done">✅</div>
+          <div class="work-info">
+            <div class="work-title">मुख्य सड़क मरम्मत (वार्ड 2)</div>
+            <div class="work-meta">PMGSY योजना • जनवरी 2026</div>
+            <div class="work-budget">₹12.5 लाख</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+          </div>
+        </div>
+        <div class="work-item">
+          <div class="work-status status-done">✅</div>
+          <div class="work-info">
+            <div class="work-title">सोलर स्ट्रीट लाइट — 25 नग</div>
+            <div class="work-meta">14वां वित्त आयोग • दिसम्बर 2025</div>
+            <div class="work-budget">₹4.2 लाख</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="icon" style="background:#fff8e1;">🔄</div>
+        <div><h2>चल रहे कार्य</h2><p>Ongoing Works</p></div>
+      </div>
+      <div class="card-body">
+        <div class="work-item">
+          <div class="work-status status-progress">🔄</div>
+          <div class="work-info">
+            <div class="work-title">नलजल योजना — पाइपलाइन बिछाना</div>
+            <div class="work-meta">जल जीवन मिशन • 60% पूर्ण</div>
+            <div class="work-budget">₹35 लाख</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+          </div>
+        </div>
+        <div class="work-item">
+          <div class="work-status status-progress">🔄</div>
+          <div class="work-info">
+            <div class="work-title">पंचायत भवन नवीनीकरण</div>
+            <div class="work-meta">राज्य वित्त • 40% पूर्ण</div>
+            <div class="work-budget">₹8 लाख</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:40%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="icon" style="background:#fce4ec;">📋</div>
+        <div><h2>प्रस्तावित कार्य</h2><p>Proposed Works</p></div>
+      </div>
+      <div class="card-body">
+        <div class="work-item">
+          <div class="work-status status-pending">📋</div>
+          <div class="work-info">
+            <div class="work-title">तालाब गहरीकरण एवं सुंदरीकरण</div>
+            <div class="work-meta">MGNREGS • स्वीकृति प्रतीक्षित</div>
+            <div class="work-budget">₹18 लाख (अनुमानित)</div>
+          </div>
+        </div>
+        <div class="work-item">
+          <div class="work-status status-pending">📋</div>
+          <div class="work-info">
+            <div class="work-title">नया आंगनवाड़ी भवन निर्माण</div>
+            <div class="work-meta">महिला एवं बाल विकास • DPR तैयार</div>
+            <div class="work-budget">₹12 लाख (अनुमानित)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPCOMING -->
+  <div id="upcoming" class="section">
+    <p class="section-title">📅 आगामी कार्यक्रम</p>
+    <div class="card">
+      <div class="card-body">
+        <div class="upcoming-item">
+          <div class="upcoming-date"><div class="day">5</div><div class="month">अप्रैल</div></div>
+          <div class="upcoming-info">
+            <div class="upcoming-title">विशेष ग्राम सभा</div>
+            <div class="upcoming-where">📍 पंचायत भवन • प्रातः 10:00 बजे</div>
+            <span class="tag tag-orange">अनिवार्य</span>
+          </div>
+        </div>
+        <div class="upcoming-item">
+          <div class="upcoming-date" style="background:var(--green)"><div class="day">10</div><div class="month">अप्रैल</div></div>
+          <div class="upcoming-info">
+            <div class="upcoming-title">PM आवास — अंतिम आवेदन तिथि</div>
+            <div class="upcoming-where">📍 ग्राम पंचायत कार्यालय</div>
+            <span class="tag tag-green">आवेदन</span>
+          </div>
+        </div>
+        <div class="upcoming-item">
+          <div class="upcoming-date" style="background:var(--navy)"><div class="day">14</div><div class="month">अप्रैल</div></div>
+          <div class="upcoming-info">
+            <div class="upcoming-title">डॉ. अम्बेडकर जयंती समारोह</div>
+            <div class="upcoming-where">📍 ग्राम चौक • प्रातः 9:00 बजे</div>
+            <span class="tag tag-blue">सांस्कृतिक</span>
+          </div>
+        </div>
+        <div class="upcoming-item">
+          <div class="upcoming-date" style="background:var(--gold)"><div class="day">20</div><div class="month">अप्रैल</div></div>
+          <div class="upcoming-info">
+            <div class="upcoming-title">स्वास्थ्य शिविर — नि:शुल्क जांच</div>
+            <div class="upcoming-where">📍 उप-स्वास्थ्य केंद्र • सुबह 8 बजे</div>
+            <span class="tag tag-green">स्वास्थ्य</span>
+          </div>
+        </div>
+        <div class="upcoming-item">
+          <div class="upcoming-date" style="background:#7b1fa2"><div class="day">25</div><div class="month">अप्रैल</div></div>
+          <div class="upcoming-info">
+            <div class="upcoming-title">पंचायत समिति बैठक</div>
+            <div class="upcoming-where">📍 ब्लॉक कार्यालय बाबई</div>
+            <span class="tag tag-blue">प्रशासनिक</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="icon" style="background:#e8f5e9;">🌾</div>
+        <div><h2>कृषि कैलेंडर</h2></div>
+      </div>
+      <div class="card-body">
+        <div class="info-row"><span class="info-label">अप्रैल</span><span class="info-value">रबी फसल कटाई</span></div>
+        <div class="info-row"><span class="info-label">मई-जून</span><span class="info-value">खरीफ की तैयारी</span></div>
+        <div class="info-row"><span class="info-label">कृषि अधिकारी</span><span class="info-value">हर बुधवार उपलब्ध</span></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="bottom-nav">
+  <button class="bnav-btn active" id="bn-home" onclick="showSectionBn('home')"><span class="bnav-icon">🏠</span>होम</button>
+  <button class="bnav-btn" id="bn-location" onclick="showSectionBn('location')"><span class="bnav-icon">📍</span>स्थान</button>
+  <button class="bnav-btn" id="bn-works" onclick="showSectionBn('works')"><span class="bnav-icon">🔨</span>कार्य</button>
+  <button class="bnav-btn" id="bn-upcoming" onclick="showSectionBn('upcoming')"><span class="bnav-icon">📅</span>आगामी</button>
+  <button class="bnav-btn" id="bn-society" onclick="showSectionBn('society')"><span class="bnav-icon">👥</span>समाज</button>
+</div>
+
+<script>
+const tabSections = ['home','location','laws','society','works','upcoming'];
+const bnSections = ['home','location','works','upcoming','society'];
+
+function showSection(id, tabEl) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+  if (tabEl) tabEl.classList.add('active');
+  else {
+    const idx = tabSections.indexOf(id);
+    if (idx >= 0) document.querySelectorAll('.tab-btn')[idx]?.classList.add('active');
+  }
+  bnSections.forEach(s => {
+    const el = document.getElementById('bn-' + s);
+    if (el) el.classList.toggle('active', s === id);
+  });
+}
+
+function showSectionBn(id) {
+  showSection(id, null);
+}
+
+function callNum(n) {
+  if(confirm('क्या आप ' + n + ' पर कॉल करना चाहते हैं?')) {
+    window.location.href = 'tel:' + n;
+  }
+}
+</script>
+</body>
+</html>
